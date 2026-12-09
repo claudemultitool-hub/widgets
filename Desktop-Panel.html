@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Desktop panel</title>
+<style>
+  :root { color-scheme: dark; --accent: #5fa883; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  body { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif; }
+  iframe { display: block; border: 0; background: transparent; width: 100%; }
+  /* широкий вид: рисуем на базовом холсте 1400x772 и пропорционально вписываем */
+  #canvas { position: absolute; left: 0; top: 0; width: 1400px; height: 772px; transform-origin: 0 0; display: grid; grid-template-columns: 525px 1fr; column-gap: 0; }
+  .left { display: flex; flex-direction: column; min-width: 0; }
+  .right { min-width: 0; padding-left: 8px; }
+  .right iframe { height: 100%; }
+  #clock { height: 262px; flex: none; }
+  #weather { height: 420px; flex: none; }
+  .links { padding: 10px 0 0 6px; font-size: 40px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: rgba(255,255,255,.81); white-space: nowrap; }
+  .links a { color: inherit; text-decoration: none; transition: color .2s; }
+  .links a:hover { color: var(--accent); }
+  .links span { padding: 0 .25em; color: rgba(255,255,255,.35); font-weight: 400; }
+  /* телефон / узкий экран: блоки друг под другом, прокрутка внутри */
+  body.narrow { overflow-y: auto; }
+  body.narrow #canvas { position: static; width: 100%; height: auto; display: block; transform: none !important; }
+  body.narrow .left { display: block; }
+  body.narrow .right { padding: 8px 0 24px; }
+  body.narrow .right iframe { height: 640px; }
+  body.narrow .links { font-size: 32px; padding: 6px 4px 10px; }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div class="left">
+    <iframe id="clock" src="https://claudemultitool-hub.github.io/widgets/Orange-Seiko-Flip-Clock.html?home=gdansk&v=11" scrolling="no" allowtransparency="true"></iframe>
+    <iframe id="weather" src="https://claudemultitool-hub.github.io/widgets/Weather.html?home=gdansk&v=17" scrolling="no" allowtransparency="true"></iframe>
+    <div class="links"><a href="https://app.notion.com/p/431819ed543b81639752d7b1bfb21c1e" target="_blank" rel="noopener">Home</a><span>/</span><a href="https://app.notion.com/p/431819ed543b81589830e2f5152bc5e5" target="_blank" rel="noopener">Camdrone</a></div>
+  </div>
+  <div class="right">
+    <iframe id="cal" src="https://viewday.app/embed/pvKlrON8UMVR" allowtransparency="true"></iframe>
+  </div>
+</div>
+<script>
+  var cv = document.getElementById('canvas'), BW = 1400, BH = 772;
+  function fit() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w < 700) {
+      document.body.classList.add('narrow');
+      var cw = w;
+      document.getElementById('clock').style.height = Math.round(cw * 0.5) + 'px';
+      document.getElementById('weather').style.height = Math.round(cw * 0.8) + 'px';
+      cv.style.transform = '';
+    } else {
+      document.body.classList.remove('narrow');
+      document.getElementById('clock').style.height = '';
+      document.getElementById('weather').style.height = '';
+      var k = Math.min(w / BW, h / BH);
+      cv.style.transform = 'scale(' + k + ')';
+    }
+  }
+  fit(); window.addEventListener('resize', fit);
+</script>
+</body>
+</html>
