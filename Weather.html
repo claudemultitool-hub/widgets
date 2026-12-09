@@ -52,27 +52,6 @@
   .cols2 .val { font-size: max(13px, 2.6cqw); }
   .cols2 .pp { color: var(--muted); font-size: max(12px, 2.3cqw); }
   .err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--muted); font-size: max(14px, 2.6cqw); text-align: center; padding: 6cqw; }
-
-  /* телефон / узкий экран: вертикальная раскладка, при нехватке высоты — прокрутка */
-  @media (max-width: 560px) {
-    html, body { overflow-y: auto; height: auto; min-height: 100%; }
-    body { display: block; }
-    .stage { width: 100%; aspect-ratio: auto; padding: 14px 12px 18px; gap: 12px; display: flex; }
-    .city { font-size: 18px; } .upd { font-size: 11px; }
-    .top { grid-template-columns: 1fr; gap: 12px; }
-    .hero { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-    .temp { font-size: 64px; } .cond { font-size: 18px; margin: 0; } .feel { font-size: 14px; margin: 0; flex-basis: 100%; }
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .m { min-height: 64px; padding: 10px 12px; border-radius: 10px; }
-    .m .l { font-size: 12px; } .m .v { font-size: 24px; } .m .v small { font-size: 13px; }
-    .arrow { width: 16px; height: 16px; margin-right: 4px; vertical-align: -2px; }
-    .strip { flex: none; padding: 12px; border-radius: 10px; gap: 8px; }
-    .strip .cap { font-size: 12px; letter-spacing: .02em; }
-    .cols { flex: none; height: 118px; gap: 3px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .cols2 { height: 100px; }
-    .col .val, .cols2 .val { font-size: 12px; } .col .hh, .col .tt, .cols2 .pp { font-size: 11px; }
-    .cap2 { margin-top: 6px; padding-top: 10px; }
-  }
 </style>
 </head>
 <body>
@@ -290,6 +269,16 @@
     $('cols2').innerHTML = html2;
     var now = new Date(); $('upd').textContent = (MODEL_LABEL[d.__model] || '') + ' · ' + T.upd + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
   }
+
+  // телефон: рисуем тот же вид, что на компьютере, и пропорционально уменьшаем
+  function fit() {
+    var st = document.getElementById('stage'), w = window.innerWidth;
+    if (w < 560) {
+      var W = 900, H = Math.round(W / 16 * 12.6), k = w / W;
+      st.style.cssText = 'width:' + W + 'px;height:' + H + 'px;aspect-ratio:auto;position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(' + k + ')';
+    } else st.style.cssText = '';
+  }
+  fit(); window.addEventListener('resize', fit);
 
   load(); loadKp();
   setInterval(load, 10 * 60 * 1000); setInterval(loadKp, 30 * 60 * 1000);
