@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Weather</title>
+<style>
+  :root { color-scheme: light dark; --text: #e9e9e7; --muted: #8f8f8c; --card: #202020; --line: #2e2e2e; --accent: #5fa883; --bar: #4a4a48; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--text); }
+  .stage { width: min(98vw, 158vh); aspect-ratio: 16 / 10; container-type: inline-size; position: relative; padding: 3cqw; display: flex; flex-direction: column; gap: 2cqw; }
+  .t-xs { font-size: max(9px, 1.7cqw); } .t-s { font-size: max(10px, 2cqw); }
+
+  /* шапка */
+  .head { display: flex; align-items: center; justify-content: space-between; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+  .city { position: relative; display: inline-flex; align-items: center; gap: .8cqw; color: var(--text); font-weight: 600; font-size: max(11px, 2.3cqw); cursor: pointer; }
+  .city select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .city i { display: block; width: 1.1cqw; height: 1.1cqw; border-right: .3cqw solid var(--muted); border-bottom: .3cqw solid var(--muted); transform: rotate(45deg) translateY(-.3cqw); }
+  .upd { font-size: max(9px, 1.7cqw); letter-spacing: .08em; }
+
+  /* верх: температура + метрики */
+  .top { display: grid; grid-template-columns: 30cqw 1fr; gap: 3cqw; align-items: stretch; }
+  .hero { display: flex; flex-direction: column; justify-content: center; }
+  .temp { font-size: max(34px, 13cqw); font-weight: 700; line-height: .95; letter-spacing: -.03em; }
+  .cond { margin-top: 1.2cqw; font-size: max(12px, 2.8cqw); font-weight: 500; }
+  .feel { margin-top: .5cqw; color: var(--muted); font-size: max(10px, 2.1cqw); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2cqw; }
+  .m { background: var(--card); border: 1px solid var(--line); border-radius: 1.4cqw; padding: 1.5cqw 1.6cqw; display: flex; flex-direction: column; justify-content: space-between; min-height: 11cqw; }
+  .m .l { color: var(--muted); font-size: max(8px, 1.55cqw); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  .m .v { font-weight: 650; font-size: max(14px, 3.7cqw); line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+  .m .v small { font-size: max(9px, 1.8cqw); color: var(--muted); font-weight: 500; margin-left: .3cqw; letter-spacing: 0; }
+  .arrow { display: inline-block; width: 2.6cqw; height: 2.6cqw; margin-right: .8cqw; vertical-align: -.2cqw; }
+
+  /* нижняя полоса: 12 часов */
+  .strip { flex: 1; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 1.6cqw; padding: 1.6cqw 2cqw 1.4cqw; display: flex; flex-direction: column; gap: .8cqw; }
+  .strip .cap { display: flex; justify-content: space-between; color: var(--muted); font-size: max(8px, 1.55cqw); letter-spacing: .1em; text-transform: uppercase; }
+  .strip .cap b { color: var(--accent); font-weight: 600; }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 1cqw; }
+  .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .5cqw; min-height: 0; }
+  .col .val { font-size: max(8px, 1.8cqw); font-weight: 600; }
+  .col .barw { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; min-height: 0; }
+  .col .bar { width: 62%; background: var(--bar); border-radius: .5cqw .5cqw 0 0; min-height: .5cqw; transition: height .4s; }
+  .col.now .bar { background: var(--accent); }
+  .col .hh { color: var(--muted); font-size: max(8px, 1.6cqw); }
+  .col .tt { color: var(--muted); font-size: max(8px, 1.5cqw); }
+  .err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--muted); font-size: max(11px, 2.2cqw); text-align: center; padding: 6cqw; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="head">
+    <div class="city"><span id="cityname">—</span><i></i><select id="citysel" aria-label="City"></select></div>
+    <div class="upd" id="upd"></div>
+  </div>
+  <div class="top">
+    <div class="hero">
+      <div class="temp" id="temp">—</div>
+      <div class="cond" id="cond"></div>
+      <div class="feel" id="feel"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="strip">
+    <div class="cap"><span id="capL"></span><span id="capR"></span></div>
+    <div class="cols" id="cols"></div>
+  </div>
+  <div class="err" id="err"></div>
+</div>
+
+<script>
+  /* [ключ, ру, en, часовой пояс, широта, долгота] */
+  var CITIES = [
+    ['gdansk','Гданьск','Gdańsk','Europe/Warsaw',54.352,18.646],
+    ['warsaw','Варшава','Warsaw','Europe/Warsaw',52.230,21.012],
+    ['krakow','Краков','Kraków','Europe/Warsaw',50.065,19.945],
+    ['kyiv','Киев','Kyiv','Europe/Kyiv',50.450,30.523],
+    ['lviv','Львов','Lviv','Europe/Kyiv',49.840,24.030],
+    ['london','Лондон','London','Europe/London',51.507,-0.128],
+    ['berlin','Берлин','Berlin','Europe/Berlin',52.520,13.405],
+    ['paris','Париж','Paris','Europe/Paris',48.857,2.352],
+    ['madrid','Мадрид','Madrid','Europe/Madrid',40.417,-3.704],
+    ['rome','Рим','Rome','Europe/Rome',41.903,12.496],
+    ['prague','Прага','Prague','Europe/Prague',50.088,14.438],
+    ['vilnius','Вильнюс','Vilnius','Europe/Vilnius',54.687,25.280],
+    ['istanbul','Стамбул','Istanbul','Europe/Istanbul',41.008,28.978],
+    ['dubai','Дубай','Dubai','Asia/Dubai',25.205,55.271],
+    ['tokyo','Токио','Tokyo','Asia/Tokyo',35.676,139.650],
+    ['seoul','Сеул','Seoul','Asia/Seoul',37.567,126.978],
+    ['bangkok','Бангкок','Bangkok','Asia/Bangkok',13.756,100.502],
+    ['sydney','Сидней','Sydney','Australia/Sydney',-33.869,151.209],
+    ['nyc','Нью-Йорк','New York','America/New_York',40.713,-74.006],
+    ['chicago','Чикаго','Chicago','America/Chicago',41.878,-87.630],
+    ['denver','Денвер','Denver','America/Denver',39.739,-104.990],
+    ['la','Лос-Анджелес','Los Angeles','America/Los_Angeles',34.052,-118.244],
+    ['toronto','Торонто','Toronto','America/Toronto',43.653,-79.383]
+  ];
+  var q = new URLSearchParams(location.search);
+  var lang = (q.get('lang') || navigator.language || 'en').toLowerCase();
+  var RU = /^(ru|uk|be)/.test(lang);
+  var T = RU ? {
+    wind:'Ветер', gust:'Порывы', w120:'Ветер 120 м', rain:'Осадки', vis:'Видимость', cloud:'Облачность', press:'Давление', kp:'Kp-индекс',
+    feel:'Ощущается как ', ms:'м/с', km:'км', mm:'мм', hpa:'гПа', capL:'Порывы ветра на ближайшие 12 часов', capR:'м/с · °C', auto:'Определить автоматически',
+    upd:'обновлено ', err:'Не удалось получить данные о погоде',
+    dir:['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ']
+  } : {
+    wind:'Wind', gust:'Gusts', w120:'Wind 120 m', rain:'Precip.', vis:'Visibility', cloud:'Clouds', press:'Pressure', kp:'Kp index',
+    feel:'Feels like ', ms:'m/s', km:'km', mm:'mm', hpa:'hPa', capL:'Wind gusts, next 12 hours', capR:'m/s · °C', auto:'Detect automatically',
+    upd:'updated ', err:'Could not load weather data',
+    dir:['N','NE','E','SE','S','SW','W','NW']
+  };
+  function wmo(c) {
+    var ru = {0:'Ясно',1:'Преимущественно ясно',2:'Переменная облачность',3:'Пасмурно',45:'Туман',48:'Изморозь',51:'Морось',53:'Морось',55:'Сильная морось',56:'Ледяная морось',57:'Ледяная морось',61:'Небольшой дождь',63:'Дождь',65:'Сильный дождь',66:'Ледяной дождь',67:'Ледяной дождь',71:'Небольшой снег',73:'Снег',75:'Сильный снег',77:'Снежная крупа',80:'Ливень',81:'Ливень',82:'Сильный ливень',85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Гроза с градом'};
+    var en = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
+    return (RU ? ru : en)[c] || '';
+  }
+
+  var deviceTZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Warsaw';
+  var homeKey = q.get('home');
+  function byKey(k) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i][0] === k) return CITIES[i]; return null; }
+  function byTZ(tz) {
+    var home = homeKey && byKey(homeKey);
+    if (home && home[3] === tz) return home;
+    for (var i = 0; i < CITIES.length; i++) if (CITIES[i][3] === tz) return CITIES[i];
+    return byKey('warsaw');
+  }
+  function stored() { try { return localStorage.getItem('weather.city'); } catch (e) { return null; } }
+  function store(v) { try { if (v) localStorage.setItem('weather.city', v); else localStorage.removeItem('weather.city'); } catch (e) {} }
+  function nm(c) { return RU ? c[1] : c[2]; }
+  function resolve() {
+    if (q.get('lat') && q.get('lon')) { var n = q.get('name') || (q.get('lat') + ', ' + q.get('lon')); return ['custom', n, n, deviceTZ, parseFloat(q.get('lat')), parseFloat(q.get('lon'))]; }
+    var s = stored(); if (s && byKey(s)) return byKey(s);
+    return byTZ(deviceTZ);
+  }
+  var cur = resolve();
+  var sel = document.getElementById('citysel');
+  (function build() {
+    var a = document.createElement('option'); a.value = 'auto'; a.textContent = T.auto; sel.appendChild(a);
+    CITIES.forEach(function (c) { var o = document.createElement('option'); o.value = c[0]; o.textContent = nm(c); sel.appendChild(o); });
+    sel.value = stored() && byKey(stored()) ? stored() : 'auto';
+  })();
+  sel.addEventListener('change', function () { store(sel.value === 'auto' ? null : sel.value); cur = resolve(); load(); });
+
+  function $(id) { return document.getElementById(id); }
+  function r1(x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); }
+  function r0(x) { return Math.round(x); }
+  function arrow(deg) { // направление, ОТКУДА дует ветер: стрелка показывает, куда
+    return '<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(' + (deg + 180) + 'deg)"><path d="M12 3 L18 20 L12 16 L6 20 Z" fill="currentColor"/></svg>';
+  }
+  function compass(deg) { return T.dir[Math.round(deg / 45) % 8]; }
+  function tile(l, v, u) { return '<div class="m"><div class="l">' + l + '</div><div class="v">' + v + (u ? '<small>' + u + '</small>' : '') + '</div></div>'; }
+
+  var kp = null;
+  function loadKp() {
+    fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json').then(function (r) { return r.json(); }).then(function (a) {
+      var last = a[a.length - 1]; kp = parseFloat(last[1]); if (isNaN(kp)) kp = null; if (lastData) render(lastData);
+    }).catch(function () {});
+  }
+
+  var lastData = null;
+  function load() {
+    $('cityname').textContent = nm(cur);
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + cur[4] + '&longitude=' + cur[5] +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+      '&hourly=temperature_2m,wind_speed_120m,wind_gusts_10m,visibility&wind_speed_unit=ms&timezone=auto&forecast_hours=12';
+    fetch(url).then(function (r) { return r.json(); }).then(function (d) { lastData = d; $('err').style.display = 'none'; render(d); })
+      .catch(function () { $('err').textContent = T.err; $('err').style.display = 'flex'; });
+  }
+
+  function render(d) {
+    var c = d.current, h = d.hourly;
+    $('temp').textContent = r0(c.temperature_2m) + '°';
+    $('cond').textContent = wmo(c.weather_code);
+    $('feel').textContent = T.feel + r0(c.apparent_temperature) + '°';
+    var vis = h.visibility && h.visibility[0] != null ? h.visibility[0] / 1000 : null;
+    var w120 = h.wind_speed_120m ? h.wind_speed_120m[0] : null;
+    var g = '';
+    g += tile(T.wind, arrow(c.wind_direction_10m) + r1(c.wind_speed_10m), T.ms + ' ' + compass(c.wind_direction_10m));
+    g += tile(T.gust, r1(c.wind_gusts_10m), T.ms);
+    g += tile(T.w120, w120 != null ? r1(w120) : '—', T.ms);
+    g += tile(T.rain, r1(c.precipitation), T.mm);
+    g += tile(T.vis, vis != null ? (vis >= 10 ? '10+' : r1(vis)) : '—', T.km);
+    g += tile(T.cloud, r0(c.cloud_cover), '%');
+    g += tile(T.press, r0(c.pressure_msl), T.hpa);
+    g += tile(T.kp, kp != null ? r1(kp) : '—', '');
+    $('grid').innerHTML = g;
+
+    $('capL').textContent = T.capL; $('capR').textContent = T.capR;
+    var gusts = h.wind_gusts_10m, max = Math.max(12, Math.max.apply(null, gusts)), html = '';
+    for (var i = 0; i < gusts.length; i++) {
+      var hh = h.time[i].slice(11, 13);
+      html += '<div class="col' + (i === 0 ? ' now' : '') + '"><div class="val">' + r0(gusts[i]) + '</div><div class="barw"><div class="bar" style="height:' + (gusts[i] / max * 100) + '%"></div></div><div class="hh">' + hh + '</div><div class="tt">' + r0(h.temperature_2m[i]) + '°</div></div>';
+    }
+    $('cols').innerHTML = html;
+    var now = new Date(); $('upd').textContent = T.upd + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+  }
+
+  load(); loadKp();
+  setInterval(load, 10 * 60 * 1000); setInterval(loadKp, 30 * 60 * 1000);
+</script>
+</body>
+</html>
