@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip clock</title>
+<style>
+  :root { --tile: #2a2a2a; --tile-top: #303030; --text: #f2f2f2; --muted: #9a9a9a; --line: #141414; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "Helvetica Neue", Arial, sans-serif; color: var(--text); }
+  .wrap { width: min(96vw, 190vh * 1.0); display: flex; flex-direction: column; gap: 2.2vw; }
+  .row { display: flex; gap: 3vw; }
+  .tile { position: relative; flex: 1; aspect-ratio: 1 / 1.12; background: var(--tile); border-radius: 9%; overflow: hidden; perspective: 600px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
+  .tile .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: min(26vw, 52vh); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tile::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--line); transform: translateY(-1px); z-index: 3; }
+  .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--tile); }
+  .half.top { top: 0; background: var(--tile-top); }
+  .half.bottom { bottom: 0; }
+  .half .num { height: 200%; }
+  .half.bottom .num { top: -100%; }
+  .flap { position: absolute; left: 0; right: 0; top: 0; height: 50%; transform-origin: bottom; background: var(--tile-top); overflow: hidden; z-index: 2; backface-visibility: hidden; }
+  .flap.go { animation: flip .45s ease-in forwards; }
+  @keyframes flip { to { transform: rotateX(-90deg); } }
+  .meta { display: flex; justify-content: space-between; font-size: min(3.4vw, 7vh); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 0 1%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row">
+    <div class="tile" id="h"></div>
+    <div class="tile" id="m"></div>
+  </div>
+  <div class="meta"><span id="date"></span><span id="day"></span></div>
+</div>
+<script>
+  // Часовой пояс: можно задать в ссылке, например ?tz=Europe/Kyiv. По умолчанию Варшава.
+  var q = new URLSearchParams(location.search);
+  var TZ = q.get('tz') || 'Europe/Warsaw';
+  function parts() {
+    var f = new Intl.DateTimeFormat('ru-RU', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'long', day: 'numeric', month: 'long' });
+    var o = {}; f.formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+    return o;
+  }
+  function makeTile(el) {
+    el.innerHTML = '<div class="half top"><div class="num"></div></div><div class="half bottom"><div class="num"></div></div><div class="flap"><div class="num"></div></div>';
+    return { el: el, val: null,
+      set: function (v, animate) {
+        var nums = el.querySelectorAll('.num');
+        if (this.val === null || !animate) { for (var i = 0; i < nums.length; i++) nums[i].textContent = v; this.val = v; return; }
+        if (v === this.val) return;
+        var flap = el.querySelector('.flap'), top = el.querySelector('.half.top .num'), bottom = el.querySelector('.half.bottom .num');
+        flap.firstChild.textContent = this.val; bottom.textContent = this.val; top.textContent = v;
+        flap.classList.remove('go'); void flap.offsetWidth; flap.classList.add('go');
+        var self = this; this.val = v;
+        setTimeout(function () { bottom.textContent = v; flap.firstChild.textContent = v; flap.classList.remove('go'); }, 460);
+      } };
+  }
+  var H = makeTile(document.getElementById('h')), M = makeTile(document.getElementById('m'));
+  function tick(animate) {
+    var p = parts();
+    H.set(p.hour, animate); M.set(p.minute, animate);
+    document.getElementById('date').textContent = p.day + ' ' + p.month;
+    document.getElementById('day').textContent = p.weekday;
+  }
+  tick(false);
+  setInterval(function () { tick(true); }, 1000);
+</script>
+</body>
+</html>
