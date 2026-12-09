@@ -23,11 +23,12 @@
   .links a:hover { color: var(--accent); }
   .links span { padding: 0 .25em; color: rgba(255,255,255,.35); font-weight: 400; }
   /* телефон / узкий экран: блоки друг под другом, прокрутка внутри */
-  body.narrow { overflow-y: auto; }
+  body.narrow { overflow-y: auto; overscroll-behavior: auto; }
+  body.narrow html, html { overscroll-behavior: auto; }
   body.narrow #canvas { position: static; width: 100%; height: auto; display: block; transform: none !important; }
   body.narrow .left { display: block; }
   body.narrow .right { padding: 8px 0 24px; }
-  body.narrow .right iframe { height: 640px; }
+  body.narrow .right iframe { height: 860px; }
   body.narrow .links { font-size: 32px; padding: 6px 4px 10px; }
 </style>
 </head>
@@ -36,7 +37,7 @@
   <div class="left">
     <iframe id="clock" src="https://claudemultitool-hub.github.io/widgets/Orange-Seiko-Flip-Clock.html?home=gdansk&v=11" scrolling="no" allowtransparency="true"></iframe>
     <iframe id="weather" src="https://claudemultitool-hub.github.io/widgets/Weather.html?home=gdansk&v=17" scrolling="no" allowtransparency="true"></iframe>
-    <div class="links"><a href="https://app.notion.com/p/431819ed543b81639752d7b1bfb21c1e" target="_blank" rel="noopener">Home</a><span>/</span><a href="https://app.notion.com/p/431819ed543b81589830e2f5152bc5e5" target="_blank" rel="noopener">Camdrone</a></div>
+    <div class="links"><a class="nl" data-id="431819ed543b81639752d7b1bfb21c1e" href="https://app.notion.com/p/431819ed543b81639752d7b1bfb21c1e" target="_blank" rel="noopener">Home</a><span>/</span><a class="nl" data-id="431819ed543b81589830e2f5152bc5e5" href="https://app.notion.com/p/431819ed543b81589830e2f5152bc5e5" target="_blank" rel="noopener">Camdrone</a></div>
   </div>
   <div class="right">
     <iframe id="cal" src="https://viewday.app/embed/pvKlrON8UMVR" allowtransparency="true"></iframe>
@@ -61,6 +62,18 @@
     }
   }
   fit(); window.addEventListener('resize', fit);
+
+  // телефон: открываем страницу в приложении Notion (глубокая ссылка), а не в браузере
+  var touch = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  document.querySelectorAll('a.nl').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (!touch) return;
+      e.preventDefault();
+      var id = a.getAttribute('data-id');
+      window.open('notion://www.notion.so/' + id, '_blank');
+      setTimeout(function () { if (!document.hidden) window.open(a.href, '_blank'); }, 1500);
+    });
+  });
 </script>
 </body>
 </html>
