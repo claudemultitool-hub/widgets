@@ -68,10 +68,10 @@
   document.querySelectorAll('a.nl').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      if (!touch) { var w0 = window.open(a.href, '_blank'); if (w0) { try { w0.focus(); } catch (x) {} } return; }
       var id = a.getAttribute('data-id');
+      // глубокая ссылка: приложение Notion само открывает страницу и выходит на передний план
       window.open('notion://www.notion.so/' + id, '_blank');
-      setTimeout(function () { if (!document.hidden) window.open(a.href, '_blank'); }, 1500);
+      if (touch) setTimeout(function () { if (!document.hidden) window.open(a.href, '_blank'); }, 1500);
     });
   });
 </script>
