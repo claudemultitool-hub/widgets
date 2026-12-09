@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip alarm clock</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+  /* ---- корпус ---- */
+  .stage { width: min(96vw, 188vh); aspect-ratio: 2 / 1; container-type: inline-size; position: relative; }
+  .body {
+    position: absolute; inset: 3cqw 0 5cqw 0; border-radius: 6cqw;
+    background:
+      radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%),
+      linear-gradient(180deg, #f26a1b 0%, #e2550d 45%, #c4440a 100%);
+    box-shadow:
+      inset 0 .5cqw 0 rgba(255,255,255,.35),
+      inset 0 -1.6cqw 2cqw rgba(110,30,0,.45),
+      inset 1cqw 0 2cqw rgba(255,255,255,.10),
+      inset -1cqw 0 2cqw rgba(90,25,0,.30),
+      0 2.2cqw 3cqw rgba(0,0,0,.45),
+      0 .6cqw 1cqw rgba(0,0,0,.35);
+  }
+  /* ножки */
+  .foot { position: absolute; bottom: 3.2cqw; width: 9cqw; height: 2.2cqw; border-radius: 0 0 1.2cqw 1.2cqw; background: linear-gradient(#b13b08, #7d2704); }
+  .foot.l { left: 10cqw; } .foot.r { right: 10cqw; }
+
+  /* ---- экран ---- */
+  .panel {
+    position: absolute; left: 4cqw; top: 8cqw; width: 70cqw; height: 34cqw; border-radius: 2.2cqw;
+    background: linear-gradient(#0d0d0d, #050505);
+    box-shadow: inset 0 .6cqw 1.2cqw rgba(0,0,0,.9), 0 0 0 .6cqw #7a2c07, 0 0 0 1cqw rgba(255,160,100,.25);
+    overflow: hidden;
+  }
+  /* акриловое стекло */
+  .panel::after {
+    content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: 2.2cqw;
+    background: linear-gradient(120deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.04) 28%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 100%);
+    box-shadow: inset 0 0 0 .25cqw rgba(255,255,255,.18);
+  }
+
+  /* ---- окна с перекидными цифрами ---- */
+  .win { position: absolute; top: 4cqw; width: 26cqw; height: 26cqw; background: #151515; border-radius: 1.2cqw;
+         box-shadow: inset 0 0 1.4cqw #000, 0 0 0 .35cqw #262626; overflow: hidden; perspective: 90cqw; }
+  .win.h { left: 3cqw; } .win.m { left: 33cqw; }
+  .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #1a1a1a; }
+  .half.top { top: 0; background: linear-gradient(#232323, #181818); }
+  .half.bottom { bottom: 0; background: linear-gradient(#161616, #101010); }
+  .num { position: absolute; left: 0; right: 0; height: 26cqw; display: flex; align-items: center; justify-content: center;
+         font-weight: 700; font-size: 21cqw; line-height: 1; color: #ececec; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .half.top .num, .flap .num { top: 0; } .half.bottom .num { bottom: 0; }
+  .win::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: .35cqw; background: #000; transform: translateY(-.17cqw); z-index: 5; box-shadow: 0 .15cqw 0 rgba(255,255,255,.05); }
+  .flap { position: absolute; left: 0; right: 0; top: 0; height: 50%; transform-origin: bottom; background: linear-gradient(#232323, #181818); overflow: hidden; z-index: 4; backface-visibility: hidden; }
+  .flap.go { animation: flip .5s cubic-bezier(.5,0,.9,.6) forwards; }
+  @keyframes flip { to { transform: rotateX(-90deg); } }
+  /* красные уголки */
+  .tri { position: absolute; width: 5.5cqw; height: 5cqw; bottom: 2.6cqw; background: #c4140f; clip-path: polygon(0 100%, 0 0, 100% 100%); z-index: 6; opacity: .95; }
+  .tri.h { left: 3.2cqw; } .tri.m { left: 33.2cqw; }
+
+  /* ---- барабанчик с датой ---- */
+  .drum { position: absolute; left: 61.5cqw; top: 8cqw; width: 6.5cqw; height: 18cqw; border-radius: 1cqw; overflow: hidden;
+          background: linear-gradient(90deg, #111, #2c2c2c 45%, #111); box-shadow: inset 0 0 1cqw #000, 0 0 0 .3cqw #262626; }
+  .drum .d { position: absolute; left: .6cqw; right: .6cqw; height: 5.2cqw; background: #e9e9e9; border-radius: .5cqw; color: #111;
+             font-weight: 700; font-size: 3.4cqw; display: flex; align-items: center; justify-content: center; }
+  .drum .d.p { top: 1cqw; background: #cfcfcf; transform: scaleY(.8); filter: brightness(.85); }
+  .drum .d.c { top: 6.4cqw; }
+  .drum .d.n { top: 11.8cqw; background: #cfcfcf; transform: scaleY(.8); filter: brightness(.7); }
+  .drum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 72%, #000 100%); opacity: .55; }
+
+  /* ---- окошко с городом ---- */
+  .city { position: absolute; left: 58cqw; top: 28cqw; width: 11cqw; height: 4.6cqw; border-radius: .8cqw; background: #0b0b0b;
+          box-shadow: inset 0 0 .8cqw #000, 0 0 0 .3cqw #2a2a2a; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 8; }
+  .city span { color: #f1f1f1; font-weight: 600; font-size: 1.9cqw; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  .city select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+
+  /* ---- ручка справа ---- */
+  .knob-seat { position: absolute; left: 79cqw; top: 14cqw; width: 18cqw; height: 22cqw; border-radius: 9cqw / 11cqw;
+               background: linear-gradient(90deg, #b94309, #e95e14 45%, #b94309); box-shadow: inset 0 0 1.4cqw rgba(0,0,0,.45); }
+  .knob { position: absolute; left: 81cqw; top: 15.5cqw; width: 14cqw; height: 19cqw; border-radius: 7cqw / 9.5cqw;
+          background: radial-gradient(70% 60% at 35% 28%, #4a4a4a, #1b1b1b 60%, #0b0b0b);
+          box-shadow: 0 1cqw 1.6cqw rgba(0,0,0,.55), inset 0 .4cqw .6cqw rgba(255,255,255,.18), inset 0 -.8cqw 1cqw rgba(0,0,0,.6); }
+  .knob svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="body">
+    <div class="foot l"></div><div class="foot r"></div>
+    <div class="panel">
+      <div class="win h" id="h"></div>
+      <div class="win m" id="m"></div>
+      <div class="tri h"></div><div class="tri m"></div>
+      <div class="drum"><div class="d p" id="dp"></div><div class="d c" id="dc"></div><div class="d n" id="dn"></div></div>
+      <div class="city"><span id="cityname"></span><select id="citysel" aria-label="City"></select></div>
+    </div>
+    <div class="knob-seat"></div>
+    <div class="knob">
+      <svg viewBox="0 0 140 190"><path d="M30 60 Q70 20 112 70" fill="none" stroke="#f4f4f4" stroke-width="7" stroke-linecap="round"/><path d="M100 52 L114 74 L90 78 Z" fill="#f4f4f4"/></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Города. Чтобы добавить свой, допишите строку: [ключ, 'название по-русски', 'English name', 'IANA-часовой пояс'] */
+  var CITIES = [
+    ['gdansk',   'Гданьск',      'Gdańsk',      'Europe/Warsaw'],
+    ['warsaw',   'Варшава',      'Warsaw',      'Europe/Warsaw'],
+    ['krakow',   'Краков',       'Kraków',      'Europe/Warsaw'],
+    ['kyiv',     'Киев',         'Kyiv',        'Europe/Kyiv'],
+    ['lviv',     'Львов',        'Lviv',        'Europe/Kyiv'],
+    ['london',   'Лондон',       'London',       'Europe/London'],
+    ['berlin',   'Берлин',       'Berlin',      'Europe/Berlin'],
+    ['paris',    'Париж',        'Paris',       'Europe/Paris'],
+    ['madrid',   'Мадрид',       'Madrid',      'Europe/Madrid'],
+    ['rome',     'Рим',          'Rome',        'Europe/Rome'],
+    ['prague',   'Прага',        'Prague',      'Europe/Prague'],
+    ['vilnius',  'Вильнюс',      'Vilnius',     'Europe/Vilnius'],
+    ['istanbul', 'Стамбул',      'Istanbul',    'Europe/Istanbul'],
+    ['dubai',    'Дубай',        'Dubai',       'Asia/Dubai'],
+    ['tokyo',    'Токио',        'Tokyo',       'Asia/Tokyo'],
+    ['seoul',    'Сеул',         'Seoul',       'Asia/Seoul'],
+    ['bangkok',  'Бангкок',      'Bangkok',     'Asia/Bangkok'],
+    ['sydney',   'Сидней',       'Sydney',      'Australia/Sydney'],
+    ['nyc',      'Нью-Йорк',     'New York',    'America/New_York'],
+    ['chicago',  'Чикаго',       'Chicago',     'America/Chicago'],
+    ['denver',   'Денвер',       'Denver',      'America/Denver'],
+    ['la',       'Лос-Анджелес', 'Los Angeles', 'America/Los_Angeles'],
+    ['toronto',  'Торонто',      'Toronto',     'America/Toronto']
+  ];
+  var q = new URLSearchParams(location.search);
+  var lang = (q.get('lang') || navigator.language || 'en').toLowerCase();
+  var RU = /^(ru|uk|be)/.test(lang);
+  function nm(c) { return RU ? c[1] : c[2]; }
+
+  // Домашний город: ?home=gdansk (по умолчанию первый город из списка для часового пояса)
+  var homeKey = q.get('home');
+  var deviceTZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Warsaw';
+  function byKey(k) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i][0] === k) return CITIES[i]; return null; }
+  function byTZ(tz) {
+    var home = homeKey && byKey(homeKey);
+    if (home && home[3] === tz) return home;
+    for (var i = 0; i < CITIES.length; i++) if (CITIES[i][3] === tz) return CITIES[i];
+    var city = tz.split('/').pop().replace(/_/g, ' ');
+    return ['auto', city, city, tz];
+  }
+  function stored() { try { return localStorage.getItem('flipalarm.city'); } catch (e) { return null; } }
+  function store(v) { try { if (v) localStorage.setItem('flipalarm.city', v); else localStorage.removeItem('flipalarm.city'); } catch (e) {} }
+
+  var current = null;
+  function resolve() {
+    var s = stored();
+    if (s && byKey(s)) return byKey(s);
+    return byTZ(deviceTZ);   // автоопределение по часовому поясу устройства
+  }
+
+  var sel = document.getElementById('citysel');
+  function buildSelect() {
+    sel.innerHTML = '';
+    var a = document.createElement('option'); a.value = 'auto'; a.textContent = RU ? 'Определить автоматически' : 'Detect automatically'; sel.appendChild(a);
+    CITIES.forEach(function (c) { var o = document.createElement('option'); o.value = c[0]; o.textContent = nm(c); sel.appendChild(o); });
+    sel.value = stored() && byKey(stored()) ? stored() : 'auto';
+  }
+  sel.addEventListener('change', function () { store(sel.value === 'auto' ? null : sel.value); current = resolve(); renderCity(); tick(false); });
+  function renderCity() { document.getElementById('cityname').textContent = nm(current); }
+
+  /* ---- время ---- */
+  function parts() {
+    var now = new Date();
+    var f = new Intl.DateTimeFormat('en-GB', { timeZone: current[3], hour: '2-digit', minute: '2-digit', day: '2-digit', hourCycle: 'h23' });
+    var o = {}; f.formatToParts(now).forEach(function (p) { o[p.type] = p.value; });
+    var day = parseInt(o.day, 10);
+    var prev = new Date(now.getTime() - 864e5), next = new Date(now.getTime() + 864e5);
+    function dd(d) { return parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: current[3], day: '2-digit' }).format(d), 10); }
+    return { hour: o.hour, minute: o.minute, day: day, prev: dd(prev), next: dd(next) };
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function makeTile(el) {
+    el.innerHTML = '<div class="half top"><div class="num"></div></div><div class="half bottom"><div class="num"></div></div><div class="flap"><div class="num"></div></div>';
+    return { val: null,
+      set: function (v, animate) {
+        var nums = el.querySelectorAll('.num');
+        if (this.val === null || !animate) { for (var i = 0; i < nums.length; i++) nums[i].textContent = v; this.val = v; return; }
+        if (v === this.val) return;
+        var flap = el.querySelector('.flap'), top = el.querySelector('.half.top .num'), bottom = el.querySelector('.half.bottom .num');
+        flap.firstChild.textContent = this.val; bottom.textContent = this.val; top.textContent = v;
+        flap.classList.remove('go'); void flap.offsetWidth; flap.classList.add('go');
+        this.val = v;
+        setTimeout(function () { bottom.textContent = v; flap.firstChild.textContent = v; flap.classList.remove('go'); }, 520);
+      } };
+  }
+  var H = makeTile(document.getElementById('h')), M = makeTile(document.getElementById('m'));
+  function tick(animate) {
+    var p = parts();
+    H.set(p.hour, animate); M.set(p.minute, animate);
+    document.getElementById('dp').textContent = pad(p.prev);
+    document.getElementById('dc').textContent = pad(p.day);
+    document.getElementById('dn').textContent = pad(p.next);
+  }
+
+  buildSelect(); current = resolve(); renderCity(); tick(false);
+  setInterval(function () { tick(true); }, 1000);
+</script>
+</body>
+</html>
