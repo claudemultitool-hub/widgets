@@ -63,15 +63,20 @@
   }
   fit(); window.addEventListener('resize', fit);
 
-  // телефон: открываем страницу в приложении Notion (глубокая ссылка), а не в браузере
+  // телефон: открываем страницу в приложении Notion (глубокая ссылка), а не в браузере.
+  // на компьютере не вмешиваемся: приложение Notion блокирует notion:// из виджетов, а обычную https-ссылку открывает само
+  // ПРАВИЛО: на компьютере кнопки Home / Camdrone — обычные ссылки, без JS.
+  // Не добавлять сюда preventDefault, window.open или notion:// для компьютера:
+  // приложение Notion их блокирует и вкладка не открывается (сломано 2026-12-09).
   var touch = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   document.querySelectorAll('a.nl').forEach(function (a) {
     a.addEventListener('click', function (e) {
+      if (!touch) return;
       e.preventDefault();
       var id = a.getAttribute('data-id');
       // глубокая ссылка: приложение Notion само открывает страницу и выходит на передний план
       window.open('notion://www.notion.so/' + id, '_blank');
-      if (touch) setTimeout(function () { if (!document.hidden) window.open(a.href, '_blank'); }, 1500);
+      setTimeout(function () { if (!document.hidden) window.open(a.href, '_blank'); }, 1500);
     });
   });
 </script>
