@@ -65,6 +65,7 @@
       <div class="temp" id="temp">—</div>
       <div class="cond" id="cond"></div>
       <div class="feel" id="feel"></div>
+      <div class="feel" id="nowcast"></div>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -109,12 +110,12 @@
   var RU = /^(ru|uk|be)/.test(lang);
   var T = RU ? {
     wind:'Ветер', gust:'Порывы', w120:'Ветер 120 м', rain:'Осадки', vis:'Видимость', cloud:'Облачность', press:'Давление', kp:'Kp-индекс',
-    feel:'Ощущается как ', ms:'м/с', km:'км', mm:'мм', hpa:'гПа', capL:'Порывы ветра на ближайшие 12 часов', capR:'м/с · °C', capP:'Осадки по часам', capP2:'мм · вероятность', auto:'Определить автоматически',
+    feel:'Ощущается как ', ms:'м/с', km:'км', mm:'мм', hpa:'гПа', capL:'Порывы ветра на ближайшие 12 часов', capR:'м/с · °C', capP:'Осадки по часам', capP2:'мм · вероятность', nc0:'Ближайшие 2 часа: осадков нет', ncNow:'Сейчас осадки, за 2 часа до ', ncFrom:'Осадки с ', ncMm:' мм за 2 часа', auto:'Определить автоматически',
     upd:'обновлено ', err:'Не удалось получить данные о погоде',
     dir:['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ']
   } : {
     wind:'Wind', gust:'Gusts', w120:'Wind 120 m', rain:'Precip.', vis:'Visibility', cloud:'Clouds', press:'Pressure', kp:'Kp index',
-    feel:'Feels like ', ms:'m/s', km:'km', mm:'mm', hpa:'hPa', capL:'Wind gusts, next 12 hours', capR:'m/s · °C', capP:'Precipitation by hour', capP2:'mm · probability', auto:'Detect automatically',
+    feel:'Feels like ', ms:'m/s', km:'km', mm:'mm', hpa:'hPa', capL:'Wind gusts, next 12 hours', capR:'m/s · °C', capP:'Precipitation by hour', capP2:'mm · probability', nc0:'Next 2 hours: no precipitation', ncNow:'Raining now, next 2 h up to ', ncFrom:'Precipitation from ', ncMm:' mm in 2 h', auto:'Detect automatically',
     upd:'updated ', err:'Could not load weather data',
     dir:['N','NE','E','SE','S','SW','W','NW']
   };
@@ -166,14 +167,57 @@
     }).catch(function () {});
   }
 
-  var lastData = null;
+  var lastData = null, probs = null;
+  var MODEL_LABEL = { icon_d2: 'ICON-D2 · 2 км', icon_eu: 'ICON-EU · 7 км', best_match: 'Open-Meteo' };
+  function getJSON(u) { return fetch(u).then(function (r) { return r.json(); }); }
+  function forecast(model) {
+    var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + cur[4] + '&longitude=' + cur[5] +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+      '&hourly=temperature_2m,wind_speed_120m,wind_gusts_10m,visibility,precipitation&minutely_15=precipitation&forecast_minutely_15=8' +
+      '&wind_speed_unit=ms&timezone=auto&forecast_hours=12' + (model ? '&models=' + model : '');
+    return getJSON(u).then(function (d) {
+      if (d.error || !d.current || d.current.temperature_2m == null || !d.hourly || d.hourly.temperature_2m[0] == null) throw new Error('nodata');
+      d.__model = model || 'best_match'; return d;
+    });
+  }
+  // вероятность осадков = доля прогонов ансамбля (20 шт.) с осадками >= 0,1 мм в этот час
+  function ensemble(model) {
+    var u = 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude=' + cur[4] + '&longitude=' + cur[5] + '&hourly=precipitation&models=' + model + '&timezone=auto&forecast_hours=12';
+    return getJSON(u).then(function (d) {
+      if (d.error || !d.hourly) throw new Error('noens');
+      var keys = Object.keys(d.hourly).filter(function (k) { return k.indexOf('precipitation_member') === 0; });
+      if (!keys.length) throw new Error('noens');
+      var map = {};
+      d.hourly.time.forEach(function (t, i) {
+        var wet = 0, n = 0; keys.forEach(function (k) { var v = d.hourly[k][i]; if (v != null) { n++; if (v >= 0.1) wet++; } });
+        if (n) map[t] = Math.round(wet / n * 100);
+      });
+      return map;
+    });
+  }
   function load() {
     $('cityname').textContent = nm(cur);
-    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + cur[4] + '&longitude=' + cur[5] +
-      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
-      '&hourly=temperature_2m,wind_speed_120m,wind_gusts_10m,visibility,precipitation,precipitation_probability&wind_speed_unit=ms&timezone=auto&forecast_hours=12';
-    fetch(url).then(function (r) { return r.json(); }).then(function (d) { lastData = d; $('err').style.display = 'none'; render(d); })
+    forecast('icon_d2').catch(function () { return forecast('icon_eu'); }).catch(function () { return forecast(''); })
+      .then(function (d) {
+        lastData = d; $('err').style.display = 'none'; probs = null; render(d);
+        var order = d.__model === 'icon_d2' ? ['icon_d2_eps', 'icon_eu_eps'] : ['icon_eu_eps'];
+        (function tryEns(i) { if (i >= order.length) return; ensemble(order[i]).then(function (m) { probs = m; render(d); }).catch(function () { tryEns(i + 1); }); })(0);
+      })
       .catch(function () { $('err').textContent = T.err; $('err').style.display = 'flex'; });
+  }
+
+  function nowcast(d) {
+    var m = d.minutely_15; if (!m || !m.precipitation) return '';
+    var nowStr = d.current.time, tot = 0, first = null, wetNow = false, k = 0;
+    for (var i = 0; i < m.time.length; i++) {
+      if (m.time[i] < nowStr.slice(0, 14) + ('0' + Math.floor(parseInt(nowStr.slice(14, 16), 10) / 15) * 15).slice(-2)) continue;
+      var v = m.precipitation[i] || 0; tot += v; k++;
+      if (v >= 0.05 && first === null) first = m.time[i].slice(11, 16);
+      if (k === 1 && v >= 0.05) wetNow = true;
+    }
+    if (first === null) return T.nc0;
+    if (wetNow) return T.ncNow + r1(tot) + (RU ? ' мм' : ' mm');
+    return T.ncFrom + first + ' (' + r1(tot) + T.ncMm.replace(/^ mm/, ' mm') + ')';
   }
 
   function render(d) {
@@ -181,6 +225,7 @@
     $('temp').textContent = r0(c.temperature_2m) + '°';
     $('cond').textContent = wmo(c.weather_code);
     $('feel').textContent = T.feel + r0(c.apparent_temperature) + '°';
+    $('nowcast').textContent = nowcast(d);
     var vis = h.visibility && h.visibility[0] != null ? h.visibility[0] / 1000 : null;
     var w120 = h.wind_speed_120m ? h.wind_speed_120m[0] : null;
     var g = '';
@@ -202,12 +247,12 @@
     }
     $('cols').innerHTML = html;
     $('capP').textContent = T.capP; $('capP2').textContent = T.capP2;
-    var pr = h.precipitation || [], pp = h.precipitation_probability || [], pmax = Math.max(1, Math.max.apply(null, pr)), html2 = '';
+    var pr = h.precipitation || [], pp = h.time.map(function (t) { return probs && probs[t] != null ? probs[t] : null; }), pmax = Math.max(1, Math.max.apply(null, pr)), html2 = '';
     for (var j = 0; j < pr.length; j++) {
       html2 += '<div class="col' + (j === 0 ? ' now' : '') + '"><div class="val">' + (pr[j] > 0 ? r1(pr[j]) : '0') + '</div><div class="barw"><div class="bar" style="height:' + (pr[j] / pmax * 100) + '%"></div></div><div class="pp">' + (pp[j] != null ? pp[j] + '%' : '') + '</div></div>';
     }
     $('cols2').innerHTML = html2;
-    var now = new Date(); $('upd').textContent = T.upd + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    var now = new Date(); $('upd').textContent = (MODEL_LABEL[d.__model] || '') + ' · ' + T.upd + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
   }
 
   load(); loadKp();
