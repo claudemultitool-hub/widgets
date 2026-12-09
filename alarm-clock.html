@@ -14,7 +14,7 @@
   /* ---- корпус ---- */
   .stage { width: min(98vw, 200vh); aspect-ratio: 100 / 49; container-type: inline-size; position: relative; }
   .body {
-    position: absolute; inset: 1cqw 0 6cqw 0; border-radius: 5.5cqw; overflow: hidden;
+    position: absolute; left: 0; width: 90cqw; top: 1cqw; height: 43cqw; border-radius: 4.2cqw; z-index: 2; overflow: hidden;
     background:
       linear-gradient(100deg, rgba(255,214,170,.20) 0%, rgba(255,214,170,0) 22%),
       linear-gradient(180deg, #e27622 0%, #d8691a 18%, #d36308 55%, #c25807 88%, #a94a05 100%);
@@ -29,7 +29,7 @@
   .body::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .12  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); background-size: 18cqw; }
   /* мягкий блик на верхней грани */
-  .body::after { content: ""; position: absolute; left: 6cqw; right: 22cqw; top: .8cqw; height: 5cqw; border-radius: 3cqw; pointer-events: none;
+  .body::after { content: ""; position: absolute; left: 6cqw; right: 6cqw; top: .8cqw; height: 5cqw; border-radius: 3cqw; pointer-events: none;
     background: linear-gradient(180deg, rgba(255,235,210,.30), rgba(255,235,210,0)); filter: blur(.4cqw); }
   /* ножки */
   .foot { position: absolute; bottom: 3.2cqw; width: 9cqw; height: 2.2cqw; border-radius: 0 0 1.2cqw 1.2cqw; background: linear-gradient(#a84a07, #6f2a03); }
@@ -37,38 +37,38 @@
 
   /* ---- экран ---- */
   .panel {
-    position: absolute; left: 4cqw; top: 5cqw; width: 70cqw; height: 32cqw; border-radius: 2.2cqw;
+    position: absolute; left: 3.4cqw; top: 7.5cqw; width: 83cqw; height: 32.5cqw; border-radius: 1.6cqw;
     background: linear-gradient(#0d0d0d, #050505);
     box-shadow: inset 0 .6cqw 1.2cqw rgba(0,0,0,.9), 0 0 0 .6cqw #7a2c07, 0 0 0 1cqw rgba(255,160,100,.25);
     overflow: hidden;
   }
   /* акриловое стекло */
   .panel::after {
-    content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: 2.2cqw;
+    content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: 1.6cqw;
     background: linear-gradient(120deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.04) 28%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 100%);
     box-shadow: inset 0 0 0 .25cqw rgba(255,255,255,.18);
   }
 
   /* ---- окна с перекидными цифрами ---- */
-  .win { position: absolute; top: 3cqw; width: 24cqw; height: 26cqw; background: #151515; border-radius: 1.2cqw;
+  .win { position: absolute; top: 5cqw; width: 23cqw; height: 22.5cqw; background: #151515; border-radius: 1.2cqw;
          box-shadow: inset 0 0 1.4cqw #000, 0 0 0 .35cqw #262626; overflow: hidden; perspective: 90cqw; }
-  .win.h { left: 3cqw; } .win.m { left: 29.5cqw; }
+  .win.h { left: 8cqw; } .win.m { left: 38.5cqw; }
   .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #1a1a1a; }
   .half.top { top: 0; background: linear-gradient(#232323, #181818); }
   .half.bottom { bottom: 0; background: linear-gradient(#161616, #101010); }
-  .num { position: absolute; left: 0; right: 0; height: 26cqw; display: flex; align-items: center; justify-content: center;
-         font-weight: 700; font-size: 19.5cqw; line-height: 1; color: #ececec; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .num { position: absolute; left: 0; right: 0; height: 22.5cqw; display: flex; align-items: center; justify-content: center;
+         font-weight: 700; font-size: 17cqw; line-height: 1; color: #ececec; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .half.top .num, .flap .num { top: 0; } .half.bottom .num { bottom: 0; }
   .win::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: .35cqw; background: #000; transform: translateY(-.17cqw); z-index: 5; box-shadow: 0 .15cqw 0 rgba(255,255,255,.05); }
   .flap { position: absolute; left: 0; right: 0; top: 0; height: 50%; transform-origin: bottom; background: linear-gradient(#232323, #181818); overflow: hidden; z-index: 4; backface-visibility: hidden; }
   .flap.go { animation: flip .5s cubic-bezier(.5,0,.9,.6) forwards; }
   @keyframes flip { to { transform: rotateX(-90deg); } }
   /* красные уголки */
-  .tri { position: absolute; width: 5.5cqw; height: 5cqw; bottom: 2.6cqw; background: #c4140f; clip-path: polygon(0 100%, 0 0, 100% 100%); z-index: 6; opacity: .95; }
-  .tri.h { left: 3.2cqw; } .tri.m { left: 29.7cqw; }
+  .tri { position: absolute; width: 5.5cqw; height: 5cqw; bottom: 5.3cqw; background: #c4140f; clip-path: polygon(0 100%, 0 0, 100% 100%); z-index: 6; opacity: .95; }
+  .tri.h { left: 8.2cqw; } .tri.m { left: 38.7cqw; }
 
   /* ---- барабанчик с датой ---- */
-  .drum { position: absolute; left: 57.5cqw; top: 4.5cqw; width: 7cqw; height: 18cqw; border-radius: 1cqw; overflow: hidden;
+  .drum { position: absolute; left: 67.5cqw; top: 4.5cqw; width: 7cqw; height: 18cqw; border-radius: 1cqw; overflow: hidden;
           background: linear-gradient(90deg, #111, #2c2c2c 45%, #111); box-shadow: inset 0 0 1cqw #000, 0 0 0 .3cqw #262626; }
   .drum .d { position: absolute; left: .6cqw; right: .6cqw; height: 5.2cqw; background: #e9e9e9; border-radius: .5cqw; color: #111;
              font-weight: 700; font-size: 3.4cqw; display: flex; align-items: center; justify-content: center; }
@@ -78,13 +78,13 @@
   .drum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 72%, #000 100%); opacity: .55; }
 
   /* ---- окошко с городом ---- */
-  .city { position: absolute; left: 55.5cqw; top: 24.2cqw; width: 13.5cqw; height: 5.2cqw; border-radius: .8cqw; background: #0b0b0b;
+  .city { position: absolute; left: 63cqw; top: 23.5cqw; width: 16cqw; height: 5.4cqw; border-radius: .8cqw; background: #0b0b0b;
           box-shadow: inset 0 0 .8cqw #000, 0 0 0 .3cqw #2a2a2a; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 8; }
   .city span { color: #f1f1f1; font-weight: 600; font-size: 2.4cqw; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
   .city select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 
   /* ---- чёрная вставка на правом боку ---- */
-  .side { position: absolute; right: 0; top: 9cqw; width: 11cqw; height: 24cqw; border-radius: 2.4cqw 0 0 2.4cqw;
+  .side { position: absolute; left: 88cqw; top: 12cqw; width: 12cqw; height: 17.5cqw; border-radius: 1.5cqw 3.4cqw 3.4cqw 1.5cqw; z-index: 1;
           background: linear-gradient(90deg, #070707 0%, #2a2a2a 38%, #1a1a1a 70%, #0a0a0a 100%);
           box-shadow: inset 0 .4cqw .5cqw rgba(255,255,255,.14), inset 0 -.5cqw .7cqw rgba(0,0,0,.6), -.4cqw 0 1cqw rgba(60,20,0,.55); }
 </style>
@@ -100,8 +100,8 @@
       <div class="drum"><div class="d p" id="dp"></div><div class="d c" id="dc"></div><div class="d n" id="dn"></div></div>
       <div class="city"><span id="cityname"></span><select id="citysel" aria-label="City"></select></div>
     </div>
-    <div class="side"></div>
   </div>
+  <div class="side"></div>
 </div>
 
 <script>
