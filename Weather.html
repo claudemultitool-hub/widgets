@@ -154,7 +154,7 @@
   var kp = null;
   function loadKp() {
     fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json').then(function (r) { return r.json(); }).then(function (a) {
-      var last = a[a.length - 1]; kp = parseFloat(last[1]); if (isNaN(kp)) kp = null; if (lastData) render(lastData);
+      var last = a[a.length - 1]; kp = parseFloat(Array.isArray(last) ? last[1] : last.Kp); if (isNaN(kp)) kp = null; if (lastData) render(lastData);
     }).catch(function () {});
   }
 
