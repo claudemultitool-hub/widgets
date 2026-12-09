@@ -67,8 +67,8 @@
   var touch = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   document.querySelectorAll('a.nl').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      if (!touch) return;
       e.preventDefault();
+      if (!touch) { var w0 = window.open(a.href, '_blank'); if (w0) { try { w0.focus(); } catch (x) {} } return; }
       var id = a.getAttribute('data-id');
       window.open('notion://www.notion.so/' + id, '_blank');
       setTimeout(function () { if (!document.hidden) window.open(a.href, '_blank'); }, 1500);
