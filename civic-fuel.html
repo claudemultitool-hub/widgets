@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fff;--fg:#25241f;--mut:#716e66;--acc:#b3261e;--track:#eceae5;
+--face:linear-gradient(#fff,#f4f3ef);--well:#f3f2ee;
+--up:0 1px 0 #fff inset,0 1px 2px #0000001f,0 4px 10px -2px #0000001f;
+--down:0 2px 4px #0000001a inset,0 0 0 1px #0000000d inset,0 1px 0 #fff;
+--panel:0 1px 0 #fff inset,0 0 0 1px #0000000a,0 2px 4px #00000012,0 10px 24px -8px #0000002e}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--fg:#eeede9;--mut:#a19e97;--acc:#e5645a;--track:#121212;
+--face:linear-gradient(#333331,#272725);--well:#141414;
+--up:0 1px 0 #ffffff1a inset,0 1px 2px #0008,0 4px 10px -2px #0009;
+--down:0 2px 5px #000a inset,0 0 0 1px #0006 inset,0 1px 0 #ffffff12;
+--panel:0 1px 0 #ffffff17 inset,0 0 0 1px #0005,0 2px 4px #0006,0 12px 26px -8px #000c}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:8px 10px 18px}
+.card{max-width:420px;margin:0 auto}
+.sub{color:var(--mut);font-size:12px;margin-bottom:12px}
+.seg{display:flex;gap:3px;background:var(--track);box-shadow:var(--down);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;font-weight:500;padding:7px 4px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--face);color:var(--fg);box-shadow:var(--up)}
+.seg button:active{transform:translateY(1px)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+label{display:block;color:var(--mut);font-size:12px}
+input[type=text]{width:100%;margin-top:4px;padding:9px 11px;border:0;border-radius:10px;background:var(--well);box-shadow:var(--down);color:var(--fg);font:inherit;font-size:15px;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.check{display:flex;align-items:center;gap:7px;margin-bottom:14px;color:var(--fg);font-size:13px}
+.check input{accent-color:var(--acc)}
+.out{background:var(--face);box-shadow:var(--panel);border-radius:16px;padding:16px}
+.big{font-size:36px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.big small{font-size:15px;font-weight:500;color:var(--mut);margin-left:5px}
+dl{display:grid;grid-template-columns:1fr auto;row-gap:5px;margin-top:8px;font-size:13px}
+dt{color:var(--mut)}
+dd{text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:11px;margin-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="seg" id="tabs">
+    <button type="button" data-tab="trip" aria-pressed="true">Поездка</button>
+    <button type="button" data-tab="real" aria-pressed="false">Мой расход</button>
+  </div>
+
+  <section id="trip">
+    <div class="seg" id="modes">
+      <button type="button" data-mode="city">Город</button>
+      <button type="button" data-mode="road">Трасса</button>
+      <button type="button" data-mode="mix">Смешанный</button>
+      <button type="button" data-mode="mine">Мой</button>
+    </div>
+    <div class="row">
+      <label>Расстояние, км<input type="text" inputmode="decimal" id="km" value="100"></label>
+      <label>Расход, л/100 км<input type="text" inputmode="decimal" id="cons"></label>
+    </div>
+    <div class="row">
+      <label>Цена бензина 95, zł/л<input type="text" inputmode="decimal" id="price" value="6,00"></label>
+      <label>Человек в машине<input type="text" inputmode="numeric" id="ppl" value="1"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="back"> Туда и обратно</label>
+    <div class="out" aria-live="polite">
+      <div class="big"><span id="cost">—</span><small>zł</small></div>
+      <dl>
+        <dt>Топлива уйдёт</dt><dd id="liters">—</dd>
+        <dt>С каждого</dt><dd id="each">—</dd>
+        <dt>1 км пути</dt><dd id="perkm">—</dd>
+        <dt>Запас хода на полном баке</dt><dd id="range">—</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="real" hidden>
+    <p class="sub">Заправься до полного, обнули счётчик пробега. На следующей полной заправке впиши литры и километры.</p>
+    <div class="row">
+      <label>Залито, л<input type="text" inputmode="decimal" id="fill"></label>
+      <label>Проехано, км<input type="text" inputmode="decimal" id="odo"></label>
+    </div>
+    <div class="out" aria-live="polite">
+      <div class="big"><span id="mine">—</span><small>л/100 км</small></div>
+      <dl><dt>Сравнение с паспортным смешанным</dt><dd id="diff">—</dd></dl>
+    </div>
+  </section>
+
+  <p class="note">Паспортные цифры ориентировочные (хэтчбек, механика). В жизни обычно выходит больше, особенно зимой. Цену впиши свою.</p>
+</main>
+
+<script>
+const PASSPORT = {city: 8.4, road: 5.5, mix: 6.6}, TANK = 50, KEY = 'civic-fuel';
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return n > 0 ? n : 0; };
+const fmt = (n, d = 1) => n.toLocaleString('ru-RU', {minimumFractionDigits: d, maximumFractionDigits: d});
+let state = {mode: 'mix'};
+// Хранилище может быть закрыто внутри Notion — тогда просто не запоминаем.
+try { state = {...state, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+const mineValue = () => num($('odo').value) ? num($('fill').value) / num($('odo').value) * 100 : 0;
+
+function setMode(mode) {
+  state.mode = mode;
+  const v = mode === 'mine' ? mineValue() : PASSPORT[mode];
+  $('cons').value = v ? fmt(v) : '';
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+}
+
+function calc() {
+  const km = num($('km').value) * ($('back').checked ? 2 : 1);
+  const cons = num($('cons').value), price = num($('price').value);
+  const ppl = Math.max(1, Math.round(num($('ppl').value)));
+  const liters = km * cons / 100, cost = liters * price;
+  const ok = km && cons && price;
+  $('cost').textContent = ok ? fmt(cost, 2) : '—';
+  $('liters').textContent = km && cons ? fmt(liters) + ' л' : '—';
+  $('each').textContent = ok ? fmt(cost / ppl, 2) + ' zł' : '—';
+  $('perkm').textContent = ok ? fmt(cost / km, 2) + ' zł' : '—';
+  $('range').textContent = cons ? '≈ ' + fmt(TANK / cons * 100, 0) + ' км' : '—';
+
+  const m = mineValue();
+  $('mine').textContent = m ? fmt(m) : '—';
+  const d = m - PASSPORT.mix;
+  $('diff').textContent = m ? (d >= 0 ? '+' : '−') + fmt(Math.abs(d)) + ' л' : '—';
+
+  ['price', 'km', 'fill', 'odo'].forEach(id => state[id] = $(id).value);
+  save();
+}
+
+['km', 'price', 'fill', 'odo'].forEach(id => { if (state[id] !== undefined) $(id).value = state[id]; });
+setMode(state.mode);
+document.addEventListener('input', e => {
+  if (e.target.id === 'cons') {
+    state.mode = '';
+    document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', false));
+  }
+  if ((e.target.id === 'fill' || e.target.id === 'odo') && state.mode === 'mine') setMode('mine');
+  calc();
+});
+$('modes').addEventListener('click', e => { if (e.target.dataset.mode) { setMode(e.target.dataset.mode); calc(); } });
+$('tabs').addEventListener('click', e => {
+  const t = e.target.dataset.tab;
+  if (!t) return;
+  $('trip').hidden = t !== 'trip';
+  $('real').hidden = t !== 'real';
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
+});
+calc();
+</script>
+</body>
+</html>
