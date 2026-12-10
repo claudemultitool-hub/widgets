@@ -10,7 +10,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: transparent; overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   body { display: flex; align-items: center; justify-content: center; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--text); }
-  .stage { width: min(99vw, 124vh); aspect-ratio: 16 / 12.6; container-type: inline-size; position: relative; padding: 2.2cqw; display: flex; flex-direction: column; gap: 2cqw; }
+  .stage { width: min(99vw, 124vh); aspect-ratio: 16 / 10.1; container-type: inline-size; position: relative; padding: 2.2cqw; display: flex; flex-direction: column; gap: 2cqw; }
   .t-xs { font-size: max(9px, 1.7cqw); } .t-s { font-size: max(10px, 2cqw); }
 
   /* шапка */
@@ -20,41 +20,35 @@
   .city i { display: block; width: 1.1cqw; height: 1.1cqw; border-right: .3cqw solid var(--muted); border-bottom: .3cqw solid var(--muted); transform: rotate(45deg) translateY(-.3cqw); }
   .upd { font-size: max(11px, 2cqw); letter-spacing: .04em; }
 
-  /* верх: температура + метрики */
-  .top { display: grid; grid-template-columns: 31cqw minmax(0, 1fr); gap: 3cqw; align-items: stretch; }
-  .hero { display: flex; flex-direction: column; justify-content: center; }
-  .temp { font-size: max(40px, 12cqw); font-weight: 700; line-height: .95; letter-spacing: -.03em; }
-  .cond { margin-top: 1.2cqw; font-size: max(16px, 3.3cqw); font-weight: 500; }
-  .feel { margin-top: .5cqw; color: var(--muted); font-size: max(13px, 2.5cqw); }
-  .grid { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2cqw; }
-  .m { min-width: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 1.4cqw; padding: 1.5cqw 1.6cqw; display: flex; flex-direction: column; justify-content: space-between; min-height: 10.6cqw; }
-  .m .l { color: var(--muted); font-size: max(11px, 1.8cqw); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
-  .m .v { font-weight: 650; font-size: max(19px, 4cqw); line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
-  .m .v small { font-size: max(12px, 2.2cqw); color: var(--muted); font-weight: 500; margin-left: .3cqw; letter-spacing: 0; }
-  .arrow { display: inline-block; width: 2.6cqw; height: 2.6cqw; margin-right: .8cqw; vertical-align: -.2cqw; }
+  .kp { color: var(--muted); font-size: max(11px, 2.2cqw); letter-spacing: .1em; }
+  .kp b { color: var(--text); font-size: max(15px, 2.9cqw); margin-left: .8cqw; letter-spacing: 0; }
 
-  /* нижняя полоса: 12 часов */
-  .strip { width: 100%; flex: 1; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 1.6cqw; padding: 1.6cqw 2cqw 1.4cqw; display: flex; flex-direction: column; gap: .8cqw; }
-  .strip .cap { display: flex; justify-content: space-between; color: var(--muted); font-size: max(12px, 2.2cqw); letter-spacing: .04em; text-transform: uppercase; }
-  .strip .cap b { color: var(--accent); font-weight: 600; }
-  .cols { flex: 1.25; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1cqw; }
-  .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .35cqw; min-height: 0; }
-  .col .val { font-size: max(13px, 2.7cqw); font-weight: 600; }
-  .col .barw { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; min-height: 0; }
-  .col .bar { width: 62%; background: var(--bar); border-radius: .5cqw .5cqw 0 0; min-height: .5cqw; transition: height .4s; }
-  .col.now .bar { background: var(--accent); }
-  .col .hh { color: var(--muted); font-size: max(12px, 2.3cqw); }
-  .col .tt { color: var(--muted); font-size: max(12px, 2.2cqw); white-space: nowrap; }
-  .col .wd { font-size: max(12px, 2.3cqw); font-weight: 600; white-space: nowrap; }
-  .col .wd .arrow { width: 1.7cqw; height: 1.7cqw; margin-right: .3cqw; vertical-align: -.1cqw; color: var(--muted); }
-  .col .bar { background: #4f7ba6; }
+  /* сейчас */
+  .now-block { display: flex; align-items: center; gap: 4cqw; margin-top: 2cqw; }
+  .temp { font-size: max(48px, 17cqw); font-weight: 700; line-height: .9; letter-spacing: -.04em; }
+  .cond { font-size: max(16px, 4cqw); font-weight: 500; }
+  .wind { margin-top: 1.2cqw; color: var(--muted); font-size: max(13px, 3cqw); }
+  .wind .arrow { width: 2.6cqw; height: 2.6cqw; margin-right: 1cqw; vertical-align: -.2cqw; }
+  .nowcast { margin-top: .8cqw; color: var(--muted); font-size: max(13px, 3cqw); }
+
+  /* дождь сегодня */
+  .rain { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .4cqw; margin-top: 2.4cqw; }
+  .cap { color: var(--muted); font-size: max(11px, 2.2cqw); letter-spacing: .1em; text-transform: uppercase; }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1.6cqw; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 1cqw; min-height: 0; }
+  .val { font-size: max(12px, 2.6cqw); font-weight: 600; }
+  .barw { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1cqw; }
+  .bar { flex-shrink: 0; width: 46%; background: #4f7ba6; border-radius: .8cqw; min-height: .7cqw; }
+  .hh { color: var(--muted); font-size: max(12px, 2.4cqw); }
   .col.now .bar { background: #7aa9d8; }
   .col.now .hh { color: var(--text); font-weight: 600; }
-  .col.past { opacity: .4; }
-  .cap2 { margin-top: .6cqw; padding-top: 1cqw; border-top: 1px solid var(--line); }
-  .cols2 { flex: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .cols2 .bar { width: 42%; }
-  .cols2 .pp { color: var(--muted); font-size: max(12px, 2.3cqw); }
+  .col.past { opacity: .35; }
+
+  /* неделя */
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 2.6cqw; margin-top: 1.6cqw; text-align: center; }
+  .day .hh { margin-bottom: 1cqw; }
+  .day .val { color: #7aa9d8; }
+  .day .val.dry { color: var(--muted); font-weight: 400; }
   .err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--muted); font-size: max(14px, 2.6cqw); text-align: center; padding: 6cqw; }
 </style>
 </head>
@@ -62,23 +56,21 @@
 <div class="stage" id="stage">
   <div class="head">
     <div class="city"><span id="cityname">—</span><i></i><select id="citysel" aria-label="City"></select></div>
-    <div class="upd" id="upd"></div>
+    <div class="kp">Kp<b id="kp">—</b></div>
   </div>
-  <div class="top">
-    <div class="hero">
-      <div class="temp" id="temp">—</div>
+  <div class="now-block">
+    <div class="temp" id="temp">—</div>
+    <div>
       <div class="cond" id="cond"></div>
-      <div class="feel" id="feel"></div>
-      <div class="feel" id="nowcast"></div>
+      <div class="wind" id="wind"></div>
+      <div class="nowcast" id="nowcast"></div>
     </div>
-    <div class="grid" id="grid"></div>
   </div>
-  <div class="strip">
-    <div class="cap"><span id="capL"></span><span id="capR"></span></div>
+  <div class="rain">
+    <div class="cap" id="capL"></div>
     <div class="cols" id="cols"></div>
-    <div class="cap cap2"><span id="capP"></span><span id="capP2"></span></div>
-    <div class="cols cols2" id="cols2"></div>
   </div>
+  <div class="week" id="week"></div>
   <div class="err" id="err"></div>
 </div>
 
@@ -127,7 +119,7 @@
     upd:'обновлено ', err:'Не удалось получить данные о погоде',
     dir:['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ']
   } : {
-    wind:'Wind', gust:'Gusts', w120:'Wind 120 m', rain:'Precip.', vis:'Visibility', cloud:'Clouds', press:'Pressure', kp:'Kp index',
+    wind:'Wind', gust:'Gusts', w120:'Wind 120 m', rain:'Precipitation', vis:'Visibility', cloud:'Clouds', press:'Pressure', kp:'Kp index',
     feel:'Feels like ', ms:'m/s', km:'km', mm:'mm', hpa:'hPa', capL:'Today: precipitation and wind', capR:'mm · m/s', capP:'Precipitation, 7 days', capP2:'mm · probability', days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], today:'Today', nc0:'Next 2 hours: no precipitation', ncNow:'Raining now, next 2 h up to ', ncFrom:'Precipitation from ', ncMm:' mm in 2 h', auto:'Detect automatically',
     upd:'updated ', err:'Could not load weather data',
     dir:['N','NE','E','SE','S','SW','W','NW']
@@ -175,14 +167,13 @@
   function compass(deg) { return T.dir[Math.round(deg / 45) % 8]; }
   function tile(l, v, u) { return '<div class="m"><div class="l">' + l + '</div><div class="v">' + v + (u ? '<small>' + u + '</small>' : '') + '</div></div>'; }
 
-  var kp = null;
   function loadKp() {
     fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json').then(function (r) { return r.json(); }).then(function (a) {
-      var last = a[a.length - 1]; kp = parseFloat(Array.isArray(last) ? last[1] : last.Kp); if (isNaN(kp)) kp = null; if (lastData) render(lastData);
+      var last = a[a.length - 1]; var kp = parseFloat(Array.isArray(last) ? last[1] : last.Kp); if (!isNaN(kp)) $('kp').textContent = r1(kp);
     }).catch(function () {});
   }
 
-  var lastData = null, probs = null, today = null, week = null;
+  var lastData = null, today = null, week = null;
   var MODEL_LABEL = { icon_d2: 'ICON-D2 · 2 км', icon_eu: 'ICON-EU · 7 км', best_match: 'Open-Meteo' };
   function getJSON(u) { return fetch(u).then(function (r) { return r.json(); }); }
   function forecast(model) {
@@ -193,21 +184,6 @@
     return getJSON(u).then(function (d) {
       if (d.error || !d.current || d.current.temperature_2m == null || !d.hourly || d.hourly.temperature_2m[0] == null) throw new Error('nodata');
       d.__model = model || 'best_match'; return d;
-    });
-  }
-  // вероятность осадков = доля прогонов ансамбля (20 шт.) с осадками >= 0,1 мм в этот час
-  function ensemble(model) {
-    var u = 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude=' + cur[4] + '&longitude=' + cur[5] + '&hourly=precipitation&models=' + model + '&timezone=auto&forecast_days=1';
-    return getJSON(u).then(function (d) {
-      if (d.error || !d.hourly) throw new Error('noens');
-      var keys = Object.keys(d.hourly).filter(function (k) { return k.indexOf('precipitation_member') === 0; });
-      if (!keys.length) throw new Error('noens');
-      var map = {};
-      d.hourly.time.forEach(function (t, i) {
-        var wet = 0, n = 0; keys.forEach(function (k) { var v = d.hourly[k][i]; if (v != null) { n++; if (v >= 0.1) wet++; } });
-        if (n) map[t] = Math.round(wet / n * 100);
-      });
-      return map;
     });
   }
   function base() { return 'https://api.open-meteo.com/v1/forecast?latitude=' + cur[4] + '&longitude=' + cur[5] + '&timezone=auto&wind_speed_unit=ms'; }
@@ -223,13 +199,7 @@
     $('cityname').textContent = nm(cur);
     forecast('icon_d2').catch(function () { return forecast('icon_eu'); }).catch(function () { return forecast(''); })
       .then(function (d) {
-        lastData = d; $('err').style.display = 'none'; probs = null; today = null; week = null; render(d); loadStrip(d.__model);
-        if (!d.hourly.visibility || d.hourly.visibility[0] == null) {
-          getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + cur[4] + '&longitude=' + cur[5] + '&hourly=visibility&timezone=auto&forecast_days=1')
-            .then(function (v) { if (v.hourly && v.hourly.visibility) { d.hourly.visibility = v.hourly.visibility; render(d); } }).catch(function () {});
-        }
-        var order = d.__model === 'icon_d2' ? ['icon_d2_eps', 'icon_eu_eps'] : ['icon_eu_eps'];
-        (function tryEns(i) { if (i >= order.length) return; ensemble(order[i]).then(function (m) { probs = m; render(d); }).catch(function () { tryEns(i + 1); }); })(0);
+        lastData = d; $('err').style.display = 'none'; today = null; week = null; render(d); loadStrip(d.__model);
       })
       .catch(function () { $('err').textContent = T.err; $('err').style.display = 'flex'; });
   }
@@ -249,31 +219,23 @@
   }
 
   function mm(v) { return v >= 0.05 ? (v >= 10 ? r0(v) : r1(v)) : '0'; }
-  function bar(v, max) { return '<div class="barw"><div class="bar" style="height:' + (v / max * 100) + '%"></div></div>'; }
-  // 12 столбиков по 2 часа: сумма осадков, средний ветер и преобладающее направление
+  // 8 столбиков по 3 часа: сумма осадков
   function dayCols(h, hr) {
     var slots = [];
-    for (var i = 0; i + 1 < h.time.length && i < 24; i += 2) {
-      var p = (h.precipitation[i] || 0) + (h.precipitation[i + 1] || 0);
-      var w = ((h.wind_speed_10m[i] || 0) + (h.wind_speed_10m[i + 1] || 0)) / 2;
-      var pp = null;
-      for (var k = i; k < i + 2; k++) { var x = probs && probs[h.time[k]]; if (x != null && (pp === null || x > pp)) pp = x; }
-      slots.push({ h: i, p: p, w: w, d: h.wind_direction_10m[i], pp: pp });
+    for (var i = 0; i + 2 < h.time.length && i < 24; i += 3) {
+      slots.push({ h: i, p: (h.precipitation[i] || 0) + (h.precipitation[i + 1] || 0) + (h.precipitation[i + 2] || 0) });
     }
-    var max = Math.max(2, Math.max.apply(null, slots.map(function (o) { return o.p; })));
+    var max = Math.max(3, Math.max.apply(null, slots.map(function (o) { return o.p; })));
     return slots.map(function (o) {
-      var cls = hr >= o.h + 2 ? ' past' : (hr >= o.h ? ' now' : '');
-      return '<div class="col' + cls + '"><div class="val">' + mm(o.p) + '</div>' + bar(o.p, max) +
-        '<div class="hh">' + ('0' + o.h).slice(-2) + '</div><div class="wd">' + arrow(o.d) + r0(o.w) + '</div><div class="tt">' + (o.pp != null ? o.pp + '%' : '&nbsp;') + '</div></div>';
+      var cls = hr >= o.h + 3 ? ' past' : (hr >= o.h ? ' now' : '');
+      return '<div class="col' + cls + '"><div class="barw">' + (o.p >= 0.05 ? '<div class="val">' + mm(o.p) + '</div>' : '') + '<div class="bar" style="height:' + (o.p / max * 80) + '%"></div></div><div class="hh">' + ('0' + o.h).slice(-2) + '</div></div>';
     }).join('');
   }
   function weekCols(w) {
-    var max = Math.max(5, Math.max.apply(null, w.precipitation_sum.map(function (v) { return v || 0; })));
     return w.time.map(function (t, i) {
-      var p = w.precipitation_sum[i] || 0, pp = w.precipitation_probability_max[i];
+      var p = w.precipitation_sum[i] || 0;
       var name = i === 0 ? T.today : T.days[new Date(t + 'T12:00:00').getDay()];
-      return '<div class="col' + (i === 0 ? ' now' : '') + '"><div class="val">' + mm(p) + '</div>' + bar(p, max) +
-        '<div class="hh">' + name + '</div><div class="pp">' + (pp != null ? pp + '%' : '&nbsp;') + '</div></div>';
+      return '<div class="day"><div class="hh">' + name + '</div><div class="val' + (p >= 0.05 ? '' : ' dry') + '">' + (p >= 0.05 ? mm(p) + ' ' + T.mm : '—') + '</div></div>';
     }).join('');
   }
 
@@ -281,41 +243,27 @@
     var c = d.current, h = d.hourly;
     $('temp').textContent = r0(c.temperature_2m) + '°';
     $('cond').textContent = wmo(c.weather_code);
-    $('feel').textContent = T.feel + r0(c.apparent_temperature) + '°';
+    $('wind').innerHTML = arrow(c.wind_direction_10m) + r0(c.wind_speed_10m) + ' ' + T.ms + ' · ' + T.gust.toLowerCase() + ' ' + r0(c.wind_gusts_10m);
     $('nowcast').textContent = nowcast(d);
     var hr = parseInt(c.time.slice(11, 13), 10); // текущий час в выбранном городе
-    var vis = h.visibility && h.visibility[hr] != null ? h.visibility[hr] / 1000 : null;
-    var w120 = h.wind_speed_120m ? h.wind_speed_120m[hr] : null;
-    var g = '';
-    g += tile(T.wind, arrow(c.wind_direction_10m) + r1(c.wind_speed_10m), T.ms);
-    g += tile(T.gust, r1(c.wind_gusts_10m), T.ms);
-    g += tile(T.w120, w120 != null ? r1(w120) : '—', T.ms);
-    g += tile(T.rain, r1(c.precipitation), T.mm);
-    g += tile(T.vis, vis != null ? (vis >= 10 ? '10+' : r1(vis)) : '—', T.km);
-    g += tile(T.cloud, r0(c.cloud_cover), '%');
-    g += tile(T.press, r0(c.pressure_msl), T.hpa);
-    g += tile(T.kp, kp != null ? r1(kp) : '—', '');
-    $('grid').innerHTML = g;
-
-    $('capL').textContent = T.capL; $('capR').textContent = T.capR;
+    $('capL').textContent = T.rain;
     $('cols').innerHTML = today ? dayCols(today, hr) : '';
-    $('capP').textContent = T.capP; $('capP2').textContent = T.capP2;
-    $('cols2').innerHTML = week ? weekCols(week) : '';
-    var now = new Date(); $('upd').textContent = (MODEL_LABEL[d.__model] || '') + ' · ' + T.upd + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    $('week').innerHTML = week ? weekCols(week) : '';
   }
 
   // телефон: рисуем тот же вид, что на компьютере, и пропорционально уменьшаем
   function fit() {
     var st = document.getElementById('stage'), w = window.innerWidth;
     if (w < 560) {
-      var W = 900, H = Math.round(W / 16 * 12.6), k = w / W;
+      var W = 900, H = Math.round(W / 16 * 10.1), k = w / W;
       st.style.cssText = 'width:' + W + 'px;height:' + H + 'px;aspect-ratio:auto;position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(' + k + ')';
     } else st.style.cssText = '';
   }
   fit(); window.addEventListener('resize', fit);
 
   load(); loadKp();
-  setInterval(load, 10 * 60 * 1000); setInterval(loadKp, 30 * 60 * 1000);
+  setInterval(loadKp, 30 * 60 * 1000);
+  setInterval(load, 10 * 60 * 1000);
 </script>
 </body>
 </html>
